@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vejo Enfim a Luz Brilhar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@1,500&family=Montserrat:wght@300;400;600&display=swap');
+
+        :root {
+            --sky-top: #0e061a;
+            --sky-mid: #3a1c5c;
+            --horizon-orange: #ff8c00;
+            --horizon-yellow: #ffd700;
+            --water-deep: #150a2c;
+            --gold-lantern: #ffaa00;
+            --glass: rgba(20, 10, 30, 0.65);
+            --border: rgba(255, 215, 0, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 40%, var(--horizon-orange) 60%, var(--horizon-yellow) 68%, var(--water-deep) 72%, #0a0514 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- CENÁRIO --- */
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.06; z-index: 50; pointer-events: none;
+            filter: contrast(150%);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .horizon-glow {
+            position: absolute; top: 65%; left: 0; width: 100%; height: 10vh;
+            background: var(--horizon-yellow); filter: blur(60px); opacity: 0.6; z-index: 1;
+        }
+
+        /* O Sol Gigante Girando */
+        .kingdom-sun {
+            position: absolute; top: 50%; left: 50%; width: 80vh; height: 80vh;
+            transform: translate(-50%, -50%); opacity: 0.05;
+            animation: spin 120s linear infinite; z-index: 0; pointer-events: none;
+            color: #ffcf40;
+        }
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .boat-container {
+            position: absolute; bottom: 18vh; left: 50%; transform: translateX(-50%);
+            width: 160px; z-index: 5; opacity: 0.95;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+            animation: boatGentleRock 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes boatGentleRock { 
+            0% { transform: translateX(-50%) rotate(0.5deg) translateY(0); }
+            100% { transform: translateX(-50%) rotate(-0.5deg) translateY(3px); }
+        }
+        
+        .silhouette-fill { fill: #08040c; }
+
+        .water-reflection {
+            position: absolute; bottom: 0; width: 100%; height: 25vh;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(255, 140, 0, 0.2), transparent);
+            z-index: 4; pointer-events: none; filter: blur(1px);
+        }
+
+        .lantern {
+            position: absolute; border-radius: 3px 3px 8px 8px;
+            background: radial-gradient(circle at center, #fff, var(--gold-lantern));
+            box-shadow: 0 0 15px var(--gold-lantern), 0 0 30px var(--horizon-orange);
+            opacity: 0.9; z-index: 2; animation: floatUp linear infinite;
+        }
+        
+        .lantern.foreground { z-index: 20; filter: blur(3px); opacity: 0.6; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: 0; }
+            100% { transform: translateY(-20vh) scale(1.1) rotate(5deg); opacity: 0; }
+        }
+
+        /* --- INTERFACE --- */
+        .app-container {
+            position: relative; z-index: 30; width: 90%; max-width: 420px;
+            perspective: 1000px;
+        }
+
+        .card-interface {
+            background: var(--glass);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            text-align: center;
+            transition: all 0.4s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive; font-size: 2rem;
+            color: var(--horizon-yellow); text-shadow: 0 0 15px rgba(255, 140, 0, 0.8);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px;
+            margin-bottom: 20px; color: #ddd;
+        }
+
+        /* Grid */
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr;
+            gap: 10px; 
+        }
+
+        .full-width { grid-column: span 2; }
+
+        button {
+            background: rgba(20, 10, 30, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            color: #ececec;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        }
+
+        button:hover {
+            background: rgba(255, 140, 0, 0.2); border-color: var(--horizon-yellow);
+            transform: scale(1.02); box-shadow: 0 0 20px rgba(255, 140, 0, 0.3);
+        }
+
+        button span.icon { font-size: 1.4rem; }
+
+        .btn-poesia { border-color: #a8caff; background: rgba(20, 40, 60, 0.3); }
+        .btn-sagrado { border-color: var(--horizon-yellow); background: rgba(60, 40, 10, 0.3); border-width: 2px; }
+        .btn-sogra { border-color: rgba(243, 186, 214, 0.3); background: rgba(60, 20, 40, 0.3); }
+
+        /* MENSAGEM */
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .msg-content {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            font-style: italic;
+            color: var(--horizon-yellow);
+            min-height: 150px;
+            margin: 20px 0;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            white-space: pre-line;
+        }
+
+        .back-btn {
+            background: transparent; border: 1px solid var(--horizon-yellow); color: var(--horizon-yellow);
+            padding: 10px 30px; border-radius: 30px; margin: 0 auto; width: auto; 
+            display: inline-block;
+        }
+        .back-btn:hover { background: var(--horizon-yellow); color: var(--water-deep); transform: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <div class="horizon-glow"></div>
+    
+    <svg class="kingdom-sun" viewBox="0 0 500 500" fill="currentColor">
+        <path d="M250,180 L270,100 L290,180 L370,160 L310,210 L380,250 L310,290 L370,340 L290,320 L270,400 L250,320 L230,400 L210,320 L130,340 L190,290 L120,250 L190,210 L130,160 L210,180 L230,100 Z" />
+        <circle cx="250" cy="250" r="40" />
+    </svg>
+
+    <div id="lanterns-bg"></div>
+    <div class="water-reflection"></div>
+    
+    <div class="boat-container">
+        <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+            <path class="silhouette-fill" d="M10,80 Q50,110 100,105 Q150,110 190,80 Q195,60 185,50 Q175,45 170,60 L180,80 L20,80 L30,60 Q25,45 15,50 Q5,60 10,80 Z" />
+            <path class="silhouette-fill" d="M60,80 L55,60 Q55,50 65,45 Q75,50 75,60 L70,80 Z" />
+            <circle class="silhouette-fill" cx="65" cy="45" r="12" />
+            <path class="silhouette-fill" d="M130,80 L135,65 Q135,55 125,50 Q115,55 115,65 L120,80 Z" />
+            <circle class="silhouette-fill" cx="125" cy="50" r="11" />
+            <path class="silhouette-fill" d="M75,70 Q100,60 115,70" stroke="#08040c" stroke-width="5" stroke-linecap="round" />
+        </svg>
+    </div>
+
+    <div class="app-container">
+        <div id="menu" class="card-interface">
+            <h1>Rapunzel</h1>
+            <p class="subtitle">Vejo enfim a luz brilhar</p>
+            
+            <div class="menu-grid">
+                <button onclick="showMessage('triste')">
+                    <span class="icon">☁️</span> Dias difíceis
+                </button>
+                <button onclick="showMessage('saudades')">
+                    <span class="icon">🏰</span> Saudades
+                </button>
+                <button onclick="showMessage('perfeita')">
+                    <span class="icon">✨</span> Lembrete
+                </button>
+                <button class="btn-sogra" onclick="showMessage('sogra')">
+                    <span class="icon">👑</span> Sogra
+                </button>
+
+                <button class="full-width btn-poesia" onclick="showMessage('poesia')">
+                    <span class="icon">📖</span> Você é poesia
+                </button>
+                
+                <button class="full-width btn-sagrado" onclick="showMessage('sagrado')">
+                    <span class="icon">📜</span> Você é o mais sagrado texto
+                </button>
+            </div>
+        </div>
+
+        <div id="message-screen" class="card-interface hidden">
+            <div style="font-size: 2rem; margin-bottom:10px; color: var(--horizon-yellow);" id="msg-icon">✨</div>
+            <div class="msg-content" id="msg-text"></div>
+            <button class="back-btn" onclick="goBack()">Voltar</button>
+        </div>
+    </div>
+
+    <script>
+        const messages = {
+            triste: [
+                "Lembre-se: você é a luz perdida que eu encontrei. Nada apaga o seu brilho.",
+                "Estou no seu barco, segurando sua mão, não importa a tempestade.",
+                "Respire fundo, minha princesa. O sol vai nascer de novo.",
+                "Olhe para o céu. As lanternas sempre voltam a brilhar por você."
+            ],
+            saudades: [
+                "A vista mais bonita do mundo é qualquer lugar onde você esteja.",
+                "Contando as lanternas até você voltar pra mim.",
+                "Meu mundo é meio escuro sem você aqui, Duda.",
+                "Essa distância é só um intervalo antes do nosso dueto final."
+            ],
+            perfeita: [
+                "De repente, tudo ficou claro quando você chegou.",
+                "Você brilha mais que todas essas lanternas juntas.",
+                "Obrigado por iluminar minha vida e ser meu novo sonho.",
+                "Você é a obra de arte que nem Van Gogh conseguiria pintar."
+            ],
+            sogra: [
+                "Sogrinha, obrigado por criar essa luz na minha vida!",
+                "A senhora merece um festival de lanternas só pra você.",
+                "Obrigado pelo carinho e pela confiança real.",
+                "Que a sua semana seja mágica!"
+            ],
+            
+            // SEU POEMA PERSONALIZADO
+            poesia: [
+                "Antes de você, eu só via rascunhos,<br>Dias cinzentos na minha própria torre.<br>Mas quando você chegou, a luz mudou de cor.<br><br>Você não é um verso simples, Letícia.<br>Não é rima fácil de cantiga de roda.<br>Você é poesia complexa, literatura densa,<br>Daquelas que a gente passa a vida inteira<br>tentando decifrar e nunca se cansa.<br><br>Tem a intensidade que me prende e a doçura que me cura.<br>Você é minha arte favorita, meu dengo.<br>Eu poderia ler todos os livros do mundo,<br>Mas prefiro mil vezes ler o seu sorriso."
+            ],
+
+            // SEU TEXTO SAGRADO PERSONALIZADO
+            sagrado: [
+                "À minha Letícia Eduarda,<br><br>Você não é apenas uma pessoa que cruzou meu caminho; você é um acontecimento. Em um mundo de rascunhos, você é a obra-prima final.<br><br>Sinto que em você existe o encontro improvável de dois mundos: você carrega a intensidade crua e real dos versos de Bukowski, mas sua alma é pintada com as cores vibrantes e sensíveis de um Van Gogh. Você é o amarelo girassol nos meus dias cinzas e o mistério profundo de uma noite estrelada.<br><br>Chamo este texto de sagrado porque 'sagrado' é tudo aquilo que nos faz querer ser melhores, e é isso que você faz comigo. Você me tirou da torre sem precisar de tranças ou magia, apenas sendo quem é: minha Duda, meu docinho de coco, minha dengosinha.<br><br>Que este seja o nosso juramento: enquanto houver lanternas para subir aos céus, haverá eu, aqui na terra, admirando a luz que só você emana.<br><br>Eu te amo devotamente."
+            ]
+        };
+
+        const icons = { 
+            triste: "☁️", saudades: "🏰", perfeita: "☀️", sogra: "👑", 
+            poesia: "📖", sagrado: "📜" 
+        };
+
+        function showMessage(category) {
+            document.getElementById('menu').style.display = 'none';
+            const screen = document.getElementById('message-screen');
+            const list = messages[category];
+            
+            const msg = list.length === 1 ? list[0] : list[Math.floor(Math.random() * list.length)];
+            
+            if(category === 'poesia' || category === 'sagrado') {
+                document.getElementById('msg-text').innerHTML = msg; 
+            } else {
+                document.getElementById('msg-text').innerText = `"${msg}"`;
+            }
+            
+            document.getElementById('msg-icon').innerText = icons[category];
+            screen.style.display = 'block';
+            screen.classList.add('fade-in');
+        }
+
+        function goBack() {
+            const screen = document.getElementById('message-screen');
+            screen.style.display = 'none'; screen.classList.remove('fade-in');
+            const menu = document.getElementById('menu');
+            menu.style.display = 'block'; menu.classList.add('fade-in');
+        }
+
+        function createLanterns() {
+            const container = document.getElementById('lanterns-bg');
+            for (let i = 0; i < 40; i++) {
+                const lantern = document.createElement('div');
+                lantern.classList.add('lantern');
+                const size = Math.random() * 25 + 10; 
+                lantern.style.width = `${size * 0.7}px`; lantern.style.height = `${size}px`;
+                lantern.style.left = `${Math.random() * 100}vw`;
+                lantern.style.animationDuration = `${Math.random() * 20 + 15}s`;
+                lantern.style.animationDelay = `-${Math.random() * 25}s`;
+                if (Math.random() > 0.7) lantern.classList.add('foreground');
+                container.appendChild(lantern);
+            }
+        }
+        createLanterns();
+    </script>
+</body>
+</html>
